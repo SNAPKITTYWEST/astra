@@ -1,0 +1,3 @@
+#include "astra.hpp"
+#include <iostream>
+int main(int argc,char**argv){try{astra::NeuralRuntime rt;std::vector<astra::fs::path> roots;if(argc>1)for(int i=1;i<argc;i++)roots.emplace_back(argv[i]);else roots=astra::ResourceDiscovery::default_roots();rt.discover(roots);int dev=0;cudaDeviceProp p{};astra::ASTRA_CUDA(cudaGetDeviceProperties(&p,dev));auto ts=rt.model().tensors.all();std::cout<<"device="<<p.name<<" sm="<<p.major<<"."<<p.minor<<" tensors="<<ts.size()<<"\n";for(auto&t:ts)std::cout<<t.tensor_id<<" "<<astra::dtype_name(t.dtype)<<" [";for(size_t i=0;i<t.shape.dims.size();i++)std::cout<<(i?",":"")<<t.shape.dims[i];std::cout<<"] bytes="<<t.bytes<<"\n";return 0;}catch(const std::exception&e){std::cerr<<e.what()<<"\n";return 1;}}

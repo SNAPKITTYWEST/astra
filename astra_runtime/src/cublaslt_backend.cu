@@ -1,0 +1,6 @@
+#include "astra.hpp"
+namespace astra {
+CublasLtBackend::CublasLtBackend(){if(cublasLtCreate(&h_)!=CUBLAS_STATUS_SUCCESS)throw std::runtime_error("cublasLtCreate failed");}
+CublasLtBackend::~CublasLtBackend(){if(h_)cublasLtDestroy(h_);}
+void CublasLtBackend::matmul_fp32(const float*a,const float*b,float*c,int m,int n,int k,bool ta,bool tb,cudaStream_t s){cublasLtMatmulDesc_t d=nullptr; cublasLtMatrixLayout_t A=nullptr,B=nullptr,C=nullptr; auto fail=[&](auto x,const char*n){if(x!=CUBLAS_STATUS_SUCCESS)throw std::runtime_error(n);}; fail(cublasLtMatmulDescCreate(&d,CUBLAS_COMPUTE_32F,CUDA_R_32F),"desc");cublasOperation_t oa=ta?CUBLAS_OP_T:CUBLAS_OP_N,ob=tb?CUBLAS_OP_T:CUBLAS_OP_N;fail(cublasLtMatmulDescSetAttribute(d,CUBLASLT_MATMUL_DESC_TRANSA,&oa,sizeof(oa)),"ta");fail(cublasLtMatmulDescSetAttribute(d,CUBLASLT_MATMUL_DESC_TRANSB,&ob,sizeof(ob)),"tb");fail(cublasLtMatrixLayoutCreate(&A,CUDA_R_32F,ta?k:m,ta?m:k),"A");fail(cublasLtMatrixLayoutCreate(&B,CUDA_R_32F,tb?n:k,tb?k:n),"B");fail(cublasLtMatrixLayoutCreate(&C,CUDA_R_32F,m,n),"C");float al=1,beta=0;fail(cublasLtMatmul(h_,d,&al,a,A,b,B,&beta,c,C,c,nullptr,nullptr,0,s),"matmul");cublasLtMatrixLayoutDestroy(A);cublasLtMatrixLayoutDestroy(B);cublasLtMatrixLayoutDestroy(C);cublasLtMatmulDescDestroy(d);}
+}

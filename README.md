@@ -24,6 +24,7 @@
 | 🗂️ | **ASTRA Registry** | [`astra.py`](astra.py) | Parameter registry with diagnostics, validation, state init and a toy JAX forward pass. Exports a JSON manifest and an `.npz` parameter bundle. |
 | ⚡ | **cuBLAS Attention** | [`attention_cublas.cu`](attention_cublas.cu) | Causal self-attention on the GPU. It has custom kernels for QKV projection, causal mask + scale, softmax, residual and RMSNorm, plus cuBLAS `Sgemm` for `QKᵀ` and `scores·V`. |
 | 🔐 | **WORM · PoW · RSA** | [`worm-pow-rsa/`](worm-pow-rsa) | Append-only ledger stack: Ada crypto core, COBOL record handling, SAS audit jobs, XML/XSD schemas and Mustache report templates. |
+| 🚀 | **ASTRA Runtime** | [`astra_runtime/`](astra_runtime) | C++20/CUDA runtime (CMake, sm_86): tensor parser and registry, operator graph, CUDA memory and dispatch, attention/MLP/normalization kernels, cuBLAS and cuBLASLt backends, resource discovery, validation, CUDA-Q bridge, tests and Alloy formal models. |
 | 🦀 | **astra-scan** | [`astra-scan/`](astra-scan) | Rust scanner that walks a directory and reads `.safetensors`, `.npz` and `.gguf` tensor headers plus `.cu`/`.cuh` kernels and cuBLAS calls. Outputs a BLAKE3-digested JSON manifest. |
 | 🧭 | **Pipeline Spec** | [`specs/pipeline_block_state.json`](specs/pipeline_block_state.json) | Block-by-block state of the transformation pipeline, with its constraints and missing inputs. |
 | 🧪 | **CUDA Source Mapping** | [`specs/cuda_source_mapping.json`](specs/cuda_source_mapping.json) | Static mapping of the attention kernel: buffers, kernels, cuBLAS GEMMs, execution graph and diagnostics. |
@@ -102,6 +103,12 @@ astra/
 ├── 🧲 tensor_extractor.py
 ├── 🗂️ astra.py
 ├── ⚡ attention_cublas.cu
+├── 🚀 astra_runtime/
+│   ├── CMakeLists.txt
+│   ├── include/    astra.hpp
+│   ├── src/        parser · registry · graph · kernels · cuBLAS/cuBLASLt · discovery · validation
+│   ├── tests/      tensor_parser · graph · cublas
+│   └── alloy/      graph · invariants · model · tensor · execution
 ├── 🦀 astra-scan/
 │   ├── Cargo.toml
 │   └── src/main.rs

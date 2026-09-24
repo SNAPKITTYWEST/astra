@@ -1,0 +1,7 @@
+#include "astra.hpp"
+namespace astra {
+__global__ void rms_k(const float*x,const float*w,float*y,int rows,int cols,float eps){int r=blockIdx.x;if(r>=rows)return;float s=0;for(int c=threadIdx.x;c<cols;c+=blockDim.x){float v=x[r*cols+c];s+=v*v;}__shared__ float sh[256];sh[threadIdx.x]=s;__syncthreads();for(int q=128;q;q>>=1){if(threadIdx.x<q)sh[threadIdx.x]+=sh[threadIdx.x+q];__syncthreads();}float inv=rsqrtf(sh[0]/cols+eps);for(int c=threadIdx.x;c<cols;c+=blockDim.x)y[r*cols+c]=x[r*cols+c]*w[c]*inv;}
+__global__ void ln_k(const float*x,const float*g,const float*b,float*y,int rows,int cols,float eps){int r=blockIdx.x;if(r>=rows)return;__shared__ float sh[256];float s=0;for(int c=threadIdx.x;c<cols;c+=blockDim.x)s+=x[r*cols+c];sh[threadIdx.x]=s;__syncthreads();for(int q=128;q;q>>=1){if(threadIdx.x<q)sh[threadIdx.x]+=sh[threadIdx.x+q];__syncthreads();}float mean=sh[0]/cols;s=0;for(int c=threadIdx.x;c<cols;c+=blockDim.x){float v=x[r*cols+c]-mean;s+=v*v;}sh[threadIdx.x]=s;__syncthreads();for(int q=128;q;q>>=1){if(threadIdx.x<q)sh[threadIdx.x]+=sh[threadIdx.x+q];__syncthreads();}float inv=rsqrtf(sh[0]/cols+eps);for(int c=threadIdx.x;c<cols;c+=blockDim.x)y[r*cols+c]=(x[r*cols+c]-mean)*inv*g[c]+b[c];}
+void launch_rmsnorm(const float*x,const float*w,float*y,int r,int c,float e,cudaStream_t s){rms_k<<<r,256,0,s>>>(x,w,y,r,c,e);ASTRA_CUDA(cudaGetLastError());}
+void launch_layernorm(const float*x,const float*g,const float*b,float*y,int r,int c,float e,cudaStream_t s){ln_k<<<r,256,0,s>>>(x,g,b,y,r,c,e);ASTRA_CUDA(cudaGetLastError());}
+}
