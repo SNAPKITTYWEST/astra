@@ -24,7 +24,9 @@
 | 🗂️ | **ASTRA Registry** | [`astra.py`](astra.py) | Parameter registry with diagnostics, validation, state init and a toy JAX forward pass. Exports a JSON manifest and an `.npz` parameter bundle. |
 | ⚡ | **cuBLAS Attention** | [`attention_cublas.cu`](attention_cublas.cu) | Causal self-attention on the GPU. It has custom kernels for QKV projection, causal mask + scale, softmax, residual and RMSNorm, plus cuBLAS `Sgemm` for `QKᵀ` and `scores·V`. |
 | 🔐 | **WORM · PoW · RSA** | [`worm-pow-rsa/`](worm-pow-rsa) | Append-only ledger stack: Ada crypto core, COBOL record handling, SAS audit jobs, XML/XSD schemas and Mustache report templates. |
+| 🦀 | **astra-scan** | [`astra-scan/`](astra-scan) | Rust scanner that walks a directory and reads `.safetensors`, `.npz` and `.gguf` tensor headers plus `.cu`/`.cuh` kernels and cuBLAS calls. Outputs a BLAKE3-digested JSON manifest. |
 | 🧭 | **Pipeline Spec** | [`specs/pipeline_block_state.json`](specs/pipeline_block_state.json) | Block-by-block state of the transformation pipeline, with its constraints and missing inputs. |
+| 🧪 | **CUDA Source Mapping** | [`specs/cuda_source_mapping.json`](specs/cuda_source_mapping.json) | Static mapping of the attention kernel: buffers, kernels, cuBLAS GEMMs, execution graph and diagnostics. |
 
 ---
 
@@ -84,6 +86,13 @@ nvcc -O3 -shared -Xcompiler -fPIC attention_cublas.cu -lcublas -o libastra_atten
 
 The kernel is exposed as `extern "C" run_cublas_attention(...)`.
 
+Scan a folder of checkpoints and CUDA sources with the Rust scanner:
+
+```bash
+cd astra-scan
+cargo run --release -- path/to/folder
+```
+
 ---
 
 ## 🗺️ Repo map
@@ -93,8 +102,12 @@ astra/
 ├── 🧲 tensor_extractor.py
 ├── 🗂️ astra.py
 ├── ⚡ attention_cublas.cu
+├── 🦀 astra-scan/
+│   ├── Cargo.toml
+│   └── src/main.rs
 ├── 🧭 specs/
-│   └── pipeline_block_state.json
+│   ├── pipeline_block_state.json
+│   └── cuda_source_mapping.json
 ├── 🔐 worm-pow-rsa/
 │   ├── ada/        continuity · cryptographic_core · pow · rsa · sha256 · validation · worm
 │   ├── cobol/      archival · ingestion · reconciliation · records

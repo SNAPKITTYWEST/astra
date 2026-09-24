@@ -1,0 +1,371 @@
+{
+  "status": "PARTIAL_SOURCE_MAPPING",
+  "provenance": {
+    "instructions_read": "C:\\Users\\jessi\\.codex\\attachments\\32b12060-1e07-4124-b7c4-75fa975fd8ac\\Pasted text.txt",
+    "cuda_source": "Earlier assistant-generated CUDA code in this conversation",
+    "cuda_source_is_repository_artifact": false,
+    "analysis_method": "Static inspection of supplied conversation code",
+    "repository_located": false,
+    "checkpoint_artifacts_available": false,
+    "compiled": false,
+    "executed": false
+  },
+  "tensor_manifest": {
+    "status": "NO_CHECKPOINT_ARTIFACTS_AVAILABLE",
+    "tensors": [],
+    "parameter_count": null,
+    "tensor_digests": null
+  },
+  "cuda_manifest": {
+    "source_id": "conversation:CublasAttention",
+    "cuda_file": null,
+    "architecture_requirements": null,
+    "scalar_type": "float",
+    "external_buffers": [
+      "input",
+      "output",
+      "q_weight",
+      "k_weight",
+      "v_weight",
+      "o_weight",
+      "norm_weight",
+      "q_bias",
+      "k_bias",
+      "v_bias",
+      "o_bias"
+    ],
+    "internal_allocations": [
+      {
+        "buffer": "buffers_.q",
+        "bytes_expression": "tokens * heads * head_dim * sizeof(float)"
+      },
+      {
+        "buffer": "buffers_.k",
+        "bytes_expression": "tokens * heads * head_dim * sizeof(float)"
+      },
+      {
+        "buffer": "buffers_.v",
+        "bytes_expression": "tokens * heads * head_dim * sizeof(float)"
+      },
+      {
+        "buffer": "buffers_.scores",
+        "bytes_expression": "heads * tokens * tokens * sizeof(float)"
+      },
+      {
+        "buffer": "buffers_.context",
+        "bytes_expression": "tokens * heads * head_dim * sizeof(float)"
+      },
+      {
+        "buffer": "buffers_.projected",
+        "bytes_expression": "tokens * hidden * sizeof(float)"
+      }
+    ],
+    "kernels": [
+      {
+        "function": "project_kernel",
+        "qualifier": "__global__",
+        "inputs": ["x", "w", "b"],
+        "outputs": ["y"],
+        "parameters": ["tokens", "hidden", "heads", "head_dim"],
+        "indexing": {
+          "x": "t * hidden + k",
+          "w": "(h * head_dim + d) * hidden + k",
+          "b": "h * head_dim + d",
+          "y": "(t * heads + h) * head_dim + d"
+        },
+        "shared_memory": [],
+        "tensor_binding_status": "UNBOUND_CUDA_KERNEL"
+      },
+      {
+        "function": "causal_mask_scale_kernel",
+        "qualifier": "__global__",
+        "inputs": ["scores"],
+        "outputs": ["scores"],
+        "parameters": ["tokens", "heads", "scale"],
+        "indexing": {
+          "q": "index % tokens",
+          "k": "(index / tokens) % tokens"
+        },
+        "operation": "scores[index] = k > q ? -INFINITY : scores[index] * scale",
+        "shared_memory": [],
+        "tensor_binding_status": "UNBOUND_CUDA_KERNEL"
+      },
+      {
+        "function": "softmax_kernel",
+        "qualifier": "__global__",
+        "inputs": ["scores"],
+        "outputs": ["scores"],
+        "parameters": ["tokens", "heads"],
+        "normalization_axis": "Contiguous tokens-length segment beginning at row * tokens",
+        "denominator": "fmaxf(sum, 1e-12f)",
+        "shared_memory": [],
+        "tensor_binding_status": "UNBOUND_CUDA_KERNEL"
+      },
+      {
+        "function": "residual_kernel",
+        "qualifier": "__global__",
+        "inputs": ["output", "input"],
+        "outputs": ["output"],
+        "parameters": ["count"],
+        "operation": "output[index] += input[index]",
+        "shared_memory": [],
+        "tensor_binding_status": "UNBOUND_CUDA_KERNEL"
+      },
+      {
+        "function": "rmsnorm_kernel",
+        "qualifier": "__global__",
+        "inputs": ["input", "weight"],
+        "outputs": ["output"],
+        "parameters": ["tokens", "hidden", "epsilon"],
+        "shared_memory": [
+          {"name": "shared_sum", "type": "float"},
+          {"name": "shared_inv", "type": "float"}
+        ],
+        "reduction": "atomicAdd(&shared_sum, sum)",
+        "barriers_per_block": 3,
+        "tensor_binding_status": "UNBOUND_CUDA_KERNEL"
+      }
+    ],
+    "host_functions": [
+      "CublasAttention::CublasAttention",
+      "CublasAttention::~CublasAttention",
+      "CublasAttention::forward",
+      "CublasAttention::allocate",
+      "CublasAttention::release",
+      "run_cublas_attention"
+    ],
+    "runtime_calls": {
+      "cudaMalloc": "Six internal buffers allocated in allocate()",
+      "cudaFree": "Six internal buffers released in release()",
+      "cudaGetLastError": "After projection group, masking/softmax group, and final kernel group",
+      "cudaDeviceSynchronize": "At the end of run_cublas_attention(), before handle destruction",
+      "cudaMemcpy": [],
+      "cudaMemcpyAsync": [],
+      "cudaStreamCreate": [],
+      "cudaEventCreate": []
+    },
+    "custom_kernel_stream": "Implicit default stream",
+    "cublas_stream_configuration": "No cublasSetStream call in supplied code",
+    "register_allocation": null
+  },
+  "cublas_manifest": {
+    "operations": [
+      {
+        "operator_id": "gemm_qk",
+        "library": "cuBLAS",
+        "function": "cublasSgemm",
+        "repetition": "head = 0; head < heads; ++head",
+        "A": "buffers_.q + head * tokens * head_dim",
+        "B": "buffers_.k + head * tokens * head_dim",
+        "C": "buffers_.scores + head * tokens * tokens",
+        "m": "tokens",
+        "n": "tokens",
+        "k": "head_dim",
+        "transa": "CUBLAS_OP_N",
+        "transb": "CUBLAS_OP_T",
+        "lda": "tokens",
+        "ldb": "tokens",
+        "ldc": "tokens",
+        "datatype": "float",
+        "compute_type_argument": null,
+        "alpha": 1.0,
+        "beta": 0.0,
+        "workspace_configuration": null,
+        "math_mode_configuration": null,
+        "tensor_mapping_status": "AMBIGUOUS_MAPPING"
+      },
+      {
+        "operator_id": "gemm_context",
+        "library": "cuBLAS",
+        "function": "cublasSgemm",
+        "repetition": "head = 0; head < heads; ++head",
+        "A": "buffers_.scores + head * tokens * tokens",
+        "B": "buffers_.v + head * tokens * head_dim",
+        "C": "buffers_.context + head * tokens * head_dim",
+        "m": "tokens",
+        "n": "head_dim",
+        "k": "tokens",
+        "transa": "CUBLAS_OP_N",
+        "transb": "CUBLAS_OP_N",
+        "lda": "tokens",
+        "ldb": "tokens",
+        "ldc": "tokens",
+        "datatype": "float",
+        "compute_type_argument": null,
+        "alpha": 1.0,
+        "beta": 0.0,
+        "workspace_configuration": null,
+        "math_mode_configuration": null,
+        "tensor_mapping_status": "AMBIGUOUS_MAPPING"
+      }
+    ],
+    "handle_operations": ["cublasCreate", "cublasDestroy"],
+    "cublasLt_calls": [],
+    "cublasGemmEx_calls": [],
+    "requested_target": "CUBLAS 5 TARGET",
+    "target_version_verified": false
+  },
+  "execution_graph": {
+    "kind": "Symbolic source-buffer graph",
+    "checkpoint_tensor_bindings": [],
+    "operators": [
+      {
+        "operator_id": "project_q",
+        "implementation": "project_kernel",
+        "inputs": ["input", "q_weight", "q_bias"],
+        "outputs": ["buffers_.q"],
+        "grid": "(tokens * heads * head_dim + 255) / 256",
+        "block": 256
+      },
+      {
+        "operator_id": "project_k",
+        "implementation": "project_kernel",
+        "inputs": ["input", "k_weight", "k_bias"],
+        "outputs": ["buffers_.k"],
+        "grid": "(tokens * heads * head_dim + 255) / 256",
+        "block": 256
+      },
+      {
+        "operator_id": "project_v",
+        "implementation": "project_kernel",
+        "inputs": ["input", "v_weight", "v_bias"],
+        "outputs": ["buffers_.v"],
+        "grid": "(tokens * heads * head_dim + 255) / 256",
+        "block": 256
+      },
+      {
+        "operator_id": "gemm_qk",
+        "implementation": "cublasSgemm",
+        "inputs": ["buffers_.q", "buffers_.k"],
+        "outputs": ["buffers_.scores"],
+        "grid": null,
+        "block": null
+      },
+      {
+        "operator_id": "mask_scale",
+        "implementation": "causal_mask_scale_kernel",
+        "inputs": ["buffers_.scores"],
+        "outputs": ["buffers_.scores"],
+        "grid": "(heads * tokens * tokens + 255) / 256",
+        "block": 256,
+        "scale": "1.0f / sqrtf(static_cast<float>(head_dim))"
+      },
+      {
+        "operator_id": "softmax",
+        "implementation": "softmax_kernel",
+        "inputs": ["buffers_.scores"],
+        "outputs": ["buffers_.scores"],
+        "grid": "(heads * tokens + 255) / 256",
+        "block": 256
+      },
+      {
+        "operator_id": "gemm_context",
+        "implementation": "cublasSgemm",
+        "inputs": ["buffers_.scores", "buffers_.v"],
+        "outputs": ["buffers_.context"],
+        "grid": null,
+        "block": null
+      },
+      {
+        "operator_id": "project_o",
+        "implementation": "project_kernel",
+        "inputs": ["buffers_.context", "o_weight", "o_bias"],
+        "outputs": ["buffers_.projected"],
+        "grid": "(tokens * heads * head_dim + 255) / 256",
+        "block": 256,
+        "kernel_arguments": {
+          "tokens": "tokens",
+          "hidden": "hidden",
+          "heads": 1,
+          "head_dim": "hidden"
+        }
+      },
+      {
+        "operator_id": "residual",
+        "implementation": "residual_kernel",
+        "inputs": ["buffers_.projected", "input"],
+        "outputs": ["buffers_.projected"],
+        "grid": "(tokens * hidden + 255) / 256",
+        "block": 256
+      },
+      {
+        "operator_id": "rmsnorm",
+        "implementation": "rmsnorm_kernel",
+        "inputs": ["buffers_.projected", "norm_weight"],
+        "outputs": ["output"],
+        "grid": "tokens",
+        "block": 256,
+        "epsilon": "config_.epsilon",
+        "wrapper_epsilon_literal": "1e-5f"
+      }
+    ],
+    "dependency_edges": [
+      ["project_q", "gemm_qk"],
+      ["project_k", "gemm_qk"],
+      ["gemm_qk", "mask_scale"],
+      ["mask_scale", "softmax"],
+      ["softmax", "gemm_context"],
+      ["project_v", "gemm_context"],
+      ["gemm_context", "project_o"],
+      ["project_o", "residual"],
+      ["residual", "rmsnorm"]
+    ]
+  },
+  "diagnostics": [
+    {
+      "code": "AMBIGUOUS_MAPPING",
+      "location": "Projection outputs versus per-head GEMM inputs",
+      "evidence": "project_kernel writes token-major [tokens, heads, head_dim]. GEMM head pointers assume contiguous head blocks and column-major [tokens, head_dim] matrices.",
+      "runtime_verified": false
+    },
+    {
+      "code": "NORMALIZATION_AXIS_MISMATCH",
+      "location": "softmax_kernel",
+      "evidence": "QK GEMM declares query rows and key columns in column-major storage. Softmax normalizes contiguous query entries rather than keys for each query.",
+      "runtime_verified": false
+    },
+    {
+      "code": "AMBIGUOUS_MAPPING",
+      "location": "buffers_.context to project_o",
+      "evidence": "Per-head GEMM outputs are column-major head blocks; project_kernel reads token-major contiguous hidden features. No layout conversion is present.",
+      "runtime_verified": false
+    },
+    {
+      "code": "UNVALIDATED_DIMENSION_CONTRACT",
+      "location": "project_o",
+      "evidence": "Output projection uses hidden input/output widths, while context allocation and launch sizing use heads * head_dim. Equality is not checked.",
+      "runtime_verified": false
+    },
+    {
+      "code": "NONDETERMINISTIC_REDUCTION_ORDER",
+      "location": "rmsnorm_kernel",
+      "evidence": "Floating-point partial sums use shared-memory atomicAdd without a fixed accumulation order.",
+      "runtime_verified": false
+    },
+    {
+      "code": "MISSING_CHECKPOINT_BINDINGS",
+      "location": "External weight and activation pointers",
+      "evidence": "No checkpoint bytes, tensor inventory, loader bindings, or actual dimensions accompany the CUDA source."
+    }
+  ],
+  "parameter_vector_manifest": {
+    "status": "NO_CHECKPOINT_ARTIFACTS_AVAILABLE",
+    "vectors": []
+  },
+  "temperature": {
+    "cuda_source_temperature_parameter": null,
+    "cuda_source_temperature_search": null,
+    "highest_surviving_temperature": null
+  },
+  "integration": {
+    "astra_registry": "NOT_CONNECTED",
+    "worm": "IMPLEMENTATION_NOT_AVAILABLE",
+    "pow": "IMPLEMENTATION_NOT_AVAILABLE",
+    "rsa": "IMPLEMENTATION_NOT_AVAILABLE",
+    "cuda_q": "IMPLEMENTATION_NOT_AVAILABLE"
+  },
+  "files_created": [],
+  "files_modified": [],
+  "tests_executed": [],
+  "completeness": "Supplied CUDA snippet only; repository and checkpoint extraction remain unavailable."
+}
