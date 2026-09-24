@@ -1,0 +1,112 @@
+<p align="center">
+  <img src="assets/astra-banner.svg" alt="ASTRA — SnapKitty Transformer" width="100%">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-ff4fd8?style=for-the-badge&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/JAX-NumPy-a78bfa?style=for-the-badge&logo=google&logoColor=white" alt="JAX">
+  <img src="https://img.shields.io/badge/CUDA-cuBLAS-22d3ee?style=for-the-badge&logo=nvidia&logoColor=white" alt="CUDA">
+  <img src="https://img.shields.io/badge/Ada-WORM%20%C2%B7%20PoW%20%C2%B7%20RSA-7c3aed?style=for-the-badge" alt="Ada">
+  <img src="https://img.shields.io/badge/COBOL-Ledger-facc15?style=for-the-badge&logoColor=black" alt="COBOL">
+  <img src="https://img.shields.io/badge/SAS-Audit-34d399?style=for-the-badge" alt="SAS">
+  <img src="https://img.shields.io/badge/XML-XSD%20Schemas-fb923c?style=for-the-badge" alt="XML">
+</p>
+
+<h3 align="center">🐾 ASTRA — the SnapKitty Transformer 🤖</h3>
+
+---
+
+## 🌈 What's inside
+
+| | Component | File(s) | What it does |
+|---|---|---|---|
+| 🧲 | **Tensor Extractor** | [`tensor_extractor.py`](tensor_extractor.py) | Recursively walks nested checkpoints and structures and pulls out every tensor with its path, shape, dtype, rank, size and role. |
+| 🗂️ | **ASTRA Registry** | [`astra.py`](astra.py) | Parameter registry with diagnostics, validation, state init and a toy JAX forward pass. Exports a JSON manifest and an `.npz` parameter bundle. |
+| ⚡ | **cuBLAS Attention** | [`attention_cublas.cu`](attention_cublas.cu) | Causal self-attention on the GPU. It has custom kernels for QKV projection, causal mask + scale, softmax, residual and RMSNorm, plus cuBLAS `Sgemm` for `QKᵀ` and `scores·V`. |
+| 🔐 | **WORM · PoW · RSA** | [`worm-pow-rsa/`](worm-pow-rsa) | Append-only ledger stack: Ada crypto core, COBOL record handling, SAS audit jobs, XML/XSD schemas and Mustache report templates. |
+| 🧭 | **Pipeline Spec** | [`specs/pipeline_block_state.json`](specs/pipeline_block_state.json) | Block-by-block state of the transformation pipeline, with its constraints and missing inputs. |
+
+---
+
+## 🔄 Pipeline
+
+```mermaid
+flowchart LR
+    A[🧲 SOURCE_STATE]:::pink --> B[📦 TENSOR]:::violet
+    B --> C[📏 NORMALIZATION]:::cyan
+    C --> D[🧬 VECTORIZATION]:::yellow
+    D --> E[✂️ PRUNING]:::green
+    E --> F[🌡️ TEMPERATURE S·T]:::orange
+    F --> G[🪐 SOLUTION MANIFOLD]:::pink
+    G --> H[🧊 FOLD / FREEZE]:::violet
+    H --> I[⚡ CUDA]:::cyan
+    I --> J[⚛️ CUDA-Q]:::yellow
+
+    classDef pink fill:#ff4fd8,stroke:#7c3aed,color:#fff
+    classDef violet fill:#a78bfa,stroke:#4c1d95,color:#fff
+    classDef cyan fill:#22d3ee,stroke:#0e7490,color:#083344
+    classDef yellow fill:#facc15,stroke:#a16207,color:#422006
+    classDef green fill:#34d399,stroke:#047857,color:#022c22
+    classDef orange fill:#fb923c,stroke:#c2410c,color:#431407
+```
+
+**Constraints** (from the spec): vectorization runs before pruning. Pruning needs explicit criteria. Source semantics are preserved. Every transformation is tracked deterministically. Missing components are never invented.
+
+> 🚧 **Status:** `BLOCKED_MISSING_SOURCE`. The pipeline blocks are defined, and they're waiting on a source checkpoint, a computation graph and the per-block definitions listed in the spec.
+
+---
+
+## 🚀 Quick start
+
+```bash
+pip install numpy jax
+```
+
+Run the built-in demo (a toy 8-token, 32-dim, 4-head forward pass):
+
+```bash
+python astra.py
+```
+
+Parse your own checkpoint:
+
+```bash
+python astra.py path/to/checkpoint --manifest astra-manifest.json --npz astra-parameters.npz
+```
+
+The output is JSON with the parameter count, unknowns, diagnostics, the output shape and every parameter path.
+
+Build the attention kernel (needs the CUDA toolkit and an NVIDIA GPU):
+
+```bash
+nvcc -O3 -shared -Xcompiler -fPIC attention_cublas.cu -lcublas -o libastra_attention.so
+```
+
+The kernel is exposed as `extern "C" run_cublas_attention(...)`.
+
+---
+
+## 🗺️ Repo map
+
+```
+astra/
+├── 🧲 tensor_extractor.py
+├── 🗂️ astra.py
+├── ⚡ attention_cublas.cu
+├── 🧭 specs/
+│   └── pipeline_block_state.json
+├── 🔐 worm-pow-rsa/
+│   ├── ada/        continuity · cryptographic_core · pow · rsa · sha256 · validation · worm
+│   ├── cobol/      archival · ingestion · reconciliation · records
+│   ├── sas/        audit · reconciliation · reports · validation
+│   ├── xml/        configuration · interoperability · schema · worm-manifest
+│   └── mustache/   audit · exceptions · interoperability · validation
+└── 🎨 assets/
+    └── astra-banner.svg
+```
+
+---
+
+<p align="center">
+  <b>🐾 Built by <a href="https://github.com/SNAPKITTYWEST">SNAPKITTYWEST</a> 🐾</b>
+</p>
