@@ -25,6 +25,7 @@
 | ⚡ | **cuBLAS Attention** | [`attention_cublas.cu`](attention_cublas.cu) | Causal self-attention on the GPU. It has custom kernels for QKV projection, causal mask + scale, softmax, residual and RMSNorm, plus cuBLAS `Sgemm` for `QKᵀ` and `scores·V`. |
 | 🔐 | **WORM · PoW · RSA** | [`worm-pow-rsa/`](worm-pow-rsa) | Append-only ledger stack: Ada crypto core, COBOL record handling, SAS audit jobs, XML/XSD schemas and Mustache report templates. |
 | 🚀 | **ASTRA Runtime** | [`astra_runtime/`](astra_runtime) | C++20/CUDA runtime (CMake, sm_86): tensor parser and registry, operator graph, CUDA memory and dispatch, attention/MLP/normalization kernels, cuBLAS and cuBLASLt backends, resource discovery, validation, CUDA-Q bridge, tests and Alloy formal models. |
+| 🧱 | **ASTRA Phase 1** | [`astra_phase1/`](astra_phase1) | Zero-dependency blocks: C11 recursive artifact discovery with built-in SHA-256 and a SafeTensors header parser (block 01), an x86-64 FASM FNV-1a byte scanner (block 02), and a C11 tensor registry with stride/contiguity/validation (block 03). |
 | 🦀 | **astra-scan** | [`astra-scan/`](astra-scan) | Rust scanner that walks a directory and reads `.safetensors`, `.npz` and `.gguf` tensor headers plus `.cu`/`.cuh` kernels and cuBLAS calls. Outputs a BLAKE3-digested JSON manifest. |
 | 🧭 | **Pipeline Spec** | [`specs/pipeline_block_state.json`](specs/pipeline_block_state.json) | Block-by-block state of the transformation pipeline, with its constraints and missing inputs. |
 | 🧪 | **CUDA Source Mapping** | [`specs/cuda_source_mapping.json`](specs/cuda_source_mapping.json) | Static mapping of the attention kernel: buffers, kernels, cuBLAS GEMMs, execution graph and diagnostics. |
@@ -87,6 +88,13 @@ nvcc -O3 -shared -Xcompiler -fPIC attention_cublas.cu -lcublas -o libastra_atten
 
 The kernel is exposed as `extern "C" run_cublas_attention(...)`.
 
+Build and run the Phase 1 C scanner (no dependencies):
+
+```bash
+gcc -std=c11 -O2 -o astra_p1 astra_phase1/astra_block01_core.c
+./astra_p1 path/to/folder
+```
+
 Scan a folder of checkpoints and CUDA sources with the Rust scanner:
 
 ```bash
@@ -109,6 +117,10 @@ astra/
 │   ├── src/        parser · registry · graph · kernels · cuBLAS/cuBLASLt · discovery · validation
 │   ├── tests/      tensor_parser · graph · cublas
 │   └── alloy/      graph · invariants · model · tensor · execution
+├── 🧱 astra_phase1/
+│   ├── astra_block01_core.c
+│   ├── astra_block02_x86_64.asm
+│   └── astra_block03_registry.c
 ├── 🦀 astra-scan/
 │   ├── Cargo.toml
 │   └── src/main.rs
