@@ -1,0 +1,111 @@
+{
+  "execution": {
+    "status": "BLOCKED_MISSING_SOURCE",
+    "source_received": "architecture_diagram",
+    "model_state_received": false,
+    "transformations_executed": [],
+    "temperature_search_executed": false
+  },
+  "blocks": {
+    "SOURCE_STATE": {
+      "INPUT": null,
+      "REPRESENTATION": null,
+      "TRANSFORMATION": null,
+      "STATE": null,
+      "INVARIANT": null,
+      "OUTPUT": null
+    },
+    "TENSOR_BLOCK": {
+      "INPUT": null,
+      "REPRESENTATION": null,
+      "TRANSFORMATION": null,
+      "STATE": null,
+      "INVARIANT": null,
+      "OUTPUT": null
+    },
+    "NORMALIZATION_BLOCK": {
+      "INPUT": null,
+      "REPRESENTATION": null,
+      "TRANSFORMATION": null,
+      "STATE": null,
+      "INVARIANT": null,
+      "OUTPUT": null
+    },
+    "VECTORIZATION_BLOCK": {
+      "INPUT": null,
+      "REPRESENTATION": null,
+      "TRANSFORMATION": null,
+      "STATE": null,
+      "INVARIANT": null,
+      "OUTPUT": null
+    },
+    "PRUNING_BLOCK": {
+      "INPUT": null,
+      "REPRESENTATION": null,
+      "TRANSFORMATION": null,
+      "STATE": null,
+      "INVARIANT": null,
+      "OUTPUT": null
+    },
+    "TEMPERATURE_STATE": {
+      "INPUT": null,
+      "REPRESENTATION": "S(T)",
+      "TRANSFORMATION": null,
+      "STATE": null,
+      "INVARIANT": null,
+      "OUTPUT": null
+    },
+    "SOLUTION_MANIFOLD_STATE": {
+      "INPUT": null,
+      "REPRESENTATION": null,
+      "TRANSFORMATION": null,
+      "STATE": null,
+      "INVARIANT": null,
+      "OUTPUT": null
+    },
+    "FOLD_FREEZE_STATE": {
+      "INPUT": null,
+      "REPRESENTATION": null,
+      "TRANSFORMATION": null,
+      "STATE": null,
+      "INVARIANT": null,
+      "OUTPUT": null
+    },
+    "CUDA_BLOCK": {
+      "INPUT": null,
+      "REPRESENTATION": null,
+      "TRANSFORMATION": null,
+      "STATE": null,
+      "INVARIANT": null,
+      "OUTPUT": null
+    },
+    "CUDA_Q_BLOCK": {
+      "INPUT": null,
+      "REPRESENTATION": null,
+      "TRANSFORMATION": null,
+      "STATE": null,
+      "INVARIANT": null,
+      "OUTPUT": null
+    }
+  },
+  "constraints": {
+    "ordering": ["VECTORIZATION_BLOCK", "PRUNING_BLOCK"],
+    "pruning_requires_explicit_criteria": true,
+    "preserve_source_semantics": true,
+    "deterministic_transformation_tracking": true,
+    "invent_missing_components": false
+  },
+  "missing_inputs": [
+    "source_state_or_checkpoint",
+    "source_computation_graph",
+    "normalization_definition",
+    "vectorization_mapping",
+    "pruning_criteria",
+    "temperature_domain",
+    "temperature_dependent_transition",
+    "objective_and_selection_rule",
+    "freeze_and_invariant_definition",
+    "cuda_target",
+    "cuda_q_program_and_backend"
+  ]
+}
