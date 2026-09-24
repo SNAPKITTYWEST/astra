@@ -26,6 +26,7 @@
 | 🔐 | **WORM · PoW · RSA** | [`worm-pow-rsa/`](worm-pow-rsa) | Append-only ledger stack: Ada crypto core, COBOL record handling, SAS audit jobs, XML/XSD schemas and Mustache report templates. |
 | 🚀 | **ASTRA Runtime** | [`astra_runtime/`](astra_runtime) | C++20/CUDA runtime (CMake, sm_86): tensor parser and registry, operator graph, CUDA memory and dispatch, attention/MLP/normalization kernels, cuBLAS and cuBLASLt backends, resource discovery, validation, CUDA-Q bridge, tests and Alloy formal models. |
 | 🧱 | **ASTRA Phase 1** | [`astra_phase1/`](astra_phase1) | Zero-dependency blocks: C11 recursive artifact discovery with built-in SHA-256 and a SafeTensors header parser (block 01), an x86-64 FASM FNV-1a byte scanner (block 02), and a C11 tensor registry with stride/contiguity/validation (block 03). |
+| 🧩 | **ASTRA Phase 2** | [`astra_phase2/`](astra_phase2) | Zero-dependency C11 blocks: bounds-checked SafeTensors decoder with magic-byte format identification (04), operator graph with topological order and cycle detection (05), execution state machine load → validate → allocate → bind → execute → synchronize → verify → release (06), JSON manifest writer (07), and shape/stride/storage validation (08). |
 | 🦀 | **astra-scan** | [`astra-scan/`](astra-scan) | Rust scanner that walks a directory and reads `.safetensors`, `.npz` and `.gguf` tensor headers plus `.cu`/`.cuh` kernels and cuBLAS calls. Outputs a BLAKE3-digested JSON manifest. |
 | 🧭 | **Pipeline Spec** | [`specs/pipeline_block_state.json`](specs/pipeline_block_state.json) | Block-by-block state of the transformation pipeline, with its constraints and missing inputs. |
 | 🧪 | **CUDA Source Mapping** | [`specs/cuda_source_mapping.json`](specs/cuda_source_mapping.json) | Static mapping of the attention kernel: buffers, kernels, cuBLAS GEMMs, execution graph and diagnostics. |
@@ -121,6 +122,13 @@ astra/
 │   ├── astra_block01_core.c
 │   ├── astra_block02_x86_64.asm
 │   └── astra_block03_registry.c
+├── 🧩 astra_phase2/
+│   ├── PHASE2_BLOCKS.txt
+│   ├── astra_block04_tensor_formats.c
+│   ├── astra_block05_graph.c
+│   ├── astra_block06_execution.c
+│   ├── astra_block07_manifest.c
+│   └── astra_block08_validation.c
 ├── 🦀 astra-scan/
 │   ├── Cargo.toml
 │   └── src/main.rs
